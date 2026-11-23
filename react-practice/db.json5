@@ -171,4 +171,15 @@
       image:   "https://images.openai.com/static-rsc-4/iVnljEYL-ENBRGOjV1uh1HvzFnjMKOm4_Amy3qx6ZqmvUEqwV6K7jZw2KTg4MPBu3BF0PSVeP0dU_tEVKdG0--nDpCqkfCFkDYUE_vxft2HUwuF84VRUsIfBOn2VRaV6s30AimGKhhpgs2xV1fSBt0c4NOumkUV1Kgt4VNFfRvDdfYbWLB11Mx1VmCjCHcE2?purpose=fullsize",
     },
   ],
+
+  categories: [
+    {id: 1, name: "Спортбайки", discription: "Быстрые мотоциклы для трека и шоссе"},
+    {id: 2, name: "Круизные и чоперы", discription: "Расслабленная посадка для дальних поездок"},
+    {id: 3, name: "Нейкеды и дорожные", discription: "Универсальные мотоциклы без обтекателей"},
+    {id: 4, name: "Классические", discription: "Ретро-стиль и классический дизайн"},
+    {id: 5, name: "Туристичекие", discription: "Комфорт и багаж для путешествий"},
+    {id: 6, name: "Скутеры", discription: "Городской транспорт"},
+    {id: 7, name: "Электро", discription:  "Электрические мотоциклы"},
+    {id: 8, name: "Эндуро", discription: "Внедорожные мотоциклы"},
+  ],
 }
