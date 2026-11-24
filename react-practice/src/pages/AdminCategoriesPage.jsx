@@ -7,7 +7,8 @@ import {
     updateCategory,
     deleteCategory,
 } from "../api/categories";
-
+ import {getProducts, updateProductCategory} from "../api/products";
+ import ApiTest from "../components/AdminCategories/ApiTest";
 
 function AdminCategoriesPage() {
     const [categories, setCategories] = useState([]);
@@ -15,12 +16,16 @@ function AdminCategoriesPage() {
     const [error, setError] = useState("");
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState(null);
+    const [products, setProducts] = useState([])
 
     useEffect(() => {
-        getCategories()
-        .then(setCategories)
-        .catch((err)=> setError(err.message))
-        .finally(()=> setLoading(false));
+      Promise.all([getCategories(), getProducts()])
+      .then(([categoriesData, productsData]) =>{
+        setCategories(categoriesData);
+        setProducts(productsData);
+      })
+      .catch((err)=> setError(err.message))
+      .finally(()=> setLoading(false));
     }, []);
 
     const openCreate = () => {
@@ -39,24 +44,43 @@ function AdminCategoriesPage() {
     };
 
     const handleSubmit = async (data) => {
-        try {
-      if (editing) {
-        const updated = await updateCategory(editing.id, data);
-        setCategories((prev) =>
-          prev.map((c) => (c.id === updated.id ? updated : c))
-        );
-      } else {
-        const created = await createCategory(data);
-        setCategories((prev) => [...prev, created]);
-      } 
-      setError("");
-      closeForm();
-    } catch (err) {
-        setError(err.message);
-      }
+        try{
+            if(editing){
+                const oldName = editing.name;
+                const update = await updateCategory(editing.id, data);
+
+                if (oldName !== data.name) {
+                    await Promise.all(
+                        products
+                            .filter((p) => p.category === oldName)
+                            .map((p)=> updateProductCategory(p.id, data.name))
+                    );
+                    setProducts((prev)=> 
+                    prev.map((p)=> 
+                            p.category === oldName ? {...p, category: data.name} : p
+                        )
+                    );
+                }
+                setCategories((prev) => 
+                    prev.map((c)=> (c.id === update.id ? update : c ))
+                );
+            }else {
+                const created = await createCategory(data);
+                setCategories((prev)=> [...prev, created]);
+            }
+            setError("");
+            closeForm();
+        } catch (err) {
+            setError(err.message)
+        }
     };
 
     const handleDelete = async (category) => {
+        const used =products.filter((p) => p.category === category.name).length;
+        if (used > 0){
+            setError(`Нельзя удалить <<${category.name}>>: в категории товаров - ${used}`);
+            return;
+        }
         if (!window.confirm(`Удалить категорию «${category.name}»?`)) return;
 
         try {
@@ -82,6 +106,8 @@ function AdminCategoriesPage() {
             </div>
 
             {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
+            
+            <ApiTest/>
 
             {formOpen && (
                 <CategoryForm
