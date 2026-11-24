@@ -8,7 +8,6 @@ import {
     deleteCategory,
 } from "../api/categories";
  import {getProducts, updateProductCategory} from "../api/products";
- import ApiTest from "../components/AdminCategories/ApiTest";
 
 function AdminCategoriesPage() {
     const [categories, setCategories] = useState([]);
@@ -107,7 +106,6 @@ function AdminCategoriesPage() {
 
             {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
             
-            <ApiTest/>
 
             {formOpen && (
                 <CategoryForm

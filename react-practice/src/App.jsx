@@ -5,6 +5,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import { BrowserRouter, Routes, Route } from "react-router";
 import CatalogPage from "./pages/CatalogPage";
 import AdminCategoriesPage from "./pages/AdminCategoriesPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 
 function App() {
   return (
@@ -24,8 +25,8 @@ function App() {
           <Route path="register" element={<SimplePage title="Регистрация"/>}/>
         </Route>
 
-        <Route path="admin" element={<AdminLayout/>}>
-        <Route index element={<SimplePage title="Панель администратора"/>}/>
+        <Route path="admin" element={<AdminLayout/>}/>
+        <Route index element={<AdminDashboardPage/>} />
         <Route path="products" element={<SimplePage title="Управление товарами"/>}/>
         <Route path="categories" element={<AdminCategoriesPage/>}/>
         </Route>
