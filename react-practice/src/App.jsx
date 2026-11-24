@@ -25,10 +25,10 @@ function App() {
           <Route path="register" element={<SimplePage title="Регистрация"/>}/>
         </Route>
 
-        <Route path="admin" element={<AdminLayout/>}/>
-        <Route index element={<AdminDashboardPage/>} />
-        <Route path="products" element={<SimplePage title="Управление товарами"/>}/>
-        <Route path="categories" element={<AdminCategoriesPage/>}/>
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="products" element={<SimplePage title="Управление товарами" />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
         </Route>
 
         <Route path="*" element={<SimplePage title="Страница не найдена"/>}/>
