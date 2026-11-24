@@ -12,6 +12,7 @@ function CategoryForm({category, onSubmit, onCancel}) {
      const field = 
      "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/20";
 
+
      return (
         <form
             onSubmit={handleSubmit}
@@ -22,7 +23,7 @@ function CategoryForm({category, onSubmit, onCancel}) {
             </h2>
 
             <div>
-                <label htmlFor="cfategory-name" className="mb-2 block text-sm font-medium">
+                <label htmlFor="category-name" className="mb-2 block text-sm font-medium">
                     Название
                 </label>
                 <input

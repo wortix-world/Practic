@@ -10,7 +10,7 @@ function AdminSidebar({open, onClose}) {
     const linkClass = ({isActive}) =>
         `block rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
             isActive 
-            ? "bg-ememrald-800 text-black"
+            ? "bg-emerald-800 text-white"
             : "text-gray-700 hover:bg-gray-100"
     }`;
 

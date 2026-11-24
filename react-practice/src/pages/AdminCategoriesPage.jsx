@@ -9,7 +9,7 @@ import {
 } from "../api/categories";
 
 
-function AdminCategoryPage() {
+function AdminCategoriesPage() {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -57,6 +57,8 @@ function AdminCategoryPage() {
     };
 
     const handleDelete = async (category) => {
+        if (!window.confirm(`Удалить категорию «${category.name}»?`)) return;
+
         try {
             await deleteCategory(category.id);
             setCategories((prev) => prev.filter((item) => item.id !== category.id));
@@ -69,7 +71,7 @@ function AdminCategoryPage() {
     return (
         <section>
             <div className="mb-6 flex items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold">Управление категории</h1>
+                <h1 className="text-2xl font-semibold">Управление категориями</h1>
                 <button
                     type="button"
                     onClick={openCreate}
@@ -103,5 +105,5 @@ function AdminCategoryPage() {
     );
 }
 
-export default AdminCategoryPage;
+export default AdminCategoriesPage;
 

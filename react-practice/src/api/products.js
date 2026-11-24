@@ -7,3 +7,17 @@ export async function getProducts() {
 
   return response.json();
 }
+
+export async function updateProductCategory(id, category) {
+  const response = await fetch(`http://localhost:3001/products/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ category }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Не удалось обновить товар: ${response.status}`);
+  }
+
+  return response.json();
+} 
