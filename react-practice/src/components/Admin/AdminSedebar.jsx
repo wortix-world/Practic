@@ -4,6 +4,7 @@ const links =[
     {to: "/admin", label:"Панель", end: true},
     {to: "/admin/products", label:"Товары"},
     {to: "/admin/categories", label:"Категории"},
+    {to: "/admin/orders", label: "Заказы"},
 ];
 
 function AdminSidebar({open, onClose}) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import StatCard from "../components/Dashboard/StatCard";
 import { getProducts } from "../api/products";
 import { getCategories } from "../api/categories";
+import { getOrders } from "../api/orders";
 
 const formatPrice = (value) =>
     `${Math.round(value).toLocaleString("ru-RU")} $`;
@@ -20,14 +21,16 @@ const categoryColors = [
 function AdminDashboardPage() {
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        Promise.all([getProducts(), getCategories()])
-            .then(([productsData, categoriesData]) => {
+        Promise.all([getProducts(), getCategories(), getOrders()])
+            .then(([productsData, categoriesData, ordersData]) => {
                 setProducts(productsData);
                 setCategories(categoriesData);
+                setOrders(ordersData);
             })
             .catch((err) => setError(err.message))
             .finally(() => setLoading(false));
@@ -73,6 +76,62 @@ function AdminDashboardPage() {
         ? `conic-gradient(${chartSegments.join(", ")})`
         : "#e5e7eb";
 
+        const recentOrders = [...orders]
+        .sort(
+            (a,b)=> 
+                new Date(b.createdAt || b.date || 0) -
+                new Date(a.createdAt || a.date || 0)
+        )
+        .slice(0, 5);
+
+        const totalRevenue = orders.reduce(
+            (sum, order) => sum + Number(order.total || 0),
+            0
+        ); 
+
+        const averageOrder = orders.length
+            ?totalRevenue / orders.length
+            :0;
+
+        const completedOrders = orders.filter(
+            (order) => order.status === "completed"
+        ).length;
+
+        const activeOrders = orders.filter(
+            (order) => 
+                order.status === "pending" || 
+            order.status === "processing"
+        ).length;
+
+        const statusStyles = {
+         completed: "bg-emerald-100 text-emerald-800",
+         pending: "bg-amber-100 text-amber-800",
+         processing: "bg-blue-100 text-blue-800",
+         cancelled: "bg-red-100 text-red-800",
+        };
+        
+        const statusLabels = {
+         completed: "Выполнен",
+         pending: "Ожидает",
+         processing: "В обработке",
+         cancelled: "Отменён",
+        };
+        
+        const formatOrderDate = (order) => { 
+            const value = order.createdAt || order.date;
+
+            if (!value) {
+                return "-";
+            }
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return value;
+            }
+
+            return date.toLocaleDateString("ru-RU");
+        };
     return (
         <section>
             <h1 className="mb-6 text-2xl font-semibold">
@@ -116,6 +175,27 @@ function AdminDashboardPage() {
                             hint={maxProduct?.name}
                             accent="violet"
                         />
+                    </div>
+
+                    <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <StatCard
+                            title="Выручка"
+                            value={formatPrice(totalRevenue)}
+                            accent="emerald"
+                        />
+                        
+                        <StatCard
+                            title="Средний чек"
+                            value={formatPrice(averageOrder)}
+                            accent="blue"
+                        />
+
+                        <StatCard
+                          title="Заказов"
+                          value={orders.length}
+                          hint={`${completedOrders} выполнено · ${activeOrders} в работе`}
+                          accent="amber"
+                         />
                     </div>
 
                     <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -196,6 +276,84 @@ function AdminDashboardPage() {
                                 </div>
                             </div>
                         </div>
+                    </div>
+                  <div className="mt-6 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                        <div className="border-b border-gray-200 px-5 py-4">
+                            <h2 className="text-lg font-semibold">
+                                Последние заказы
+                            </h2>
+                        </div>
+
+                        {recentOrders.length === 0 ? (
+                            <p className="p-5 text-sm text-gray-500">
+                                Заказов пока нет.
+                            </p>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-gray-50 text-gray-500">
+                                        <tr>
+                                            <th className="px-5 py-3">№</th>
+                                            <th className="px-5 py-3">Клиент</th>
+                                            <th className="px-5 py-3">Дата</th>
+                                            <th className="px-5 py-3">Товаров</th>
+                                            <th className="px-5 py-3">Сумма</th>
+                                            <th className="px-5 py-3">Статус</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {recentOrders.map((order) => (
+                                            <tr
+                                                key={order.id}
+                                                className="border-t border-gray-100"
+                                            >
+                                                <td className="px-5 py-4 font-semibold">
+                                                    #{order.id}
+                                                </td>
+
+                                                <td className="px-5 py-4">
+                                                    <div className="font-medium">
+                                                        {order.customer || "—"}
+                                                    </div>
+
+                                                    {order.email && (
+                                                        <div className="mt-1 text-xs text-gray-500">
+                                                            {order.email}
+                                                        </div>
+                                                    )}
+                                                </td>
+
+                                                <td className="px-5 py-4">
+                                                    {formatOrderDate(order)}
+                                                </td>
+
+                                                <td className="px-5 py-4">
+                                                    {order.items || 0}
+                                                </td>
+
+                                                <td className="px-5 py-4 font-semibold">
+                                                    {formatPrice(order.total)}
+                                                </td>
+
+                                                <td className="px-5 py-4">
+                                                    <span
+                                                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                                            statusStyles[order.status] ||
+                                                            "bg-gray-100 text-gray-700"
+                                                        }`}
+                                                    >
+                                                        {statusLabels[order.status] ||
+                                                            order.status ||
+                                                            "Неизвестно"}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </div>
                 </>
             )}

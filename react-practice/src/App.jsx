@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 import CatalogPage from "./pages/CatalogPage";
 import AdminCategoriesPage from "./pages/AdminCategoriesPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminOrdersPage from "./pages/AdminOrdersPage";
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route index element={<AdminDashboardPage />} />
           <Route path="products" element={<SimplePage title="Управление товарами" />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="orders" element={<AdminOrdersPage />} />
         </Route>
 
         <Route path="*" element={<SimplePage title="Страница не найдена"/>}/>
