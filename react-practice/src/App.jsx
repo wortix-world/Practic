@@ -7,6 +7,7 @@ import CatalogPage from "./pages/CatalogPage";
 import AdminCategoriesPage from "./pages/AdminCategoriesPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AdminOrdersPage from "./pages/AdminOrdersPage";
+import AdminProductCreatePage from "./pages/AdminProductCreatePage";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
 
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
+          <Route path="products/new" element={<AdminProductCreatePage />} />
           <Route path="products" element={<SimplePage title="Управление товарами" />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="orders" element={<AdminOrdersPage />} />

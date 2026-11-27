@@ -2,7 +2,8 @@ import {NavLink} from "react-router";
 
 const links =[
     {to: "/admin", label:"Панель", end: true},
-    {to: "/admin/products", label:"Товары"},
+    {to: "/admin/products", label:"Товары", end: true},
+    {to: "/admin/products/new", label: "Добавить товар" },
     {to: "/admin/categories", label:"Категории"},
     {to: "/admin/orders", label: "Заказы"},
 ];

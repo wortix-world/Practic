@@ -21,3 +21,17 @@ export async function updateProductCategory(id, category) {
 
   return response.json();
 } 
+
+export async function createProduct(data) {
+  const response = await fetch("http://localhost:3001/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Не удалось добавить товар: ${response.status}`);
+  }
+
+  return response.json();
+}
