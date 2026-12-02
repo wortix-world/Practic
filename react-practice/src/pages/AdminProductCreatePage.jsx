@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { getCategories } from "../api/categories";
-import { createProduct } from "../api/products";
-
+import { useNavigate, useParams } from "react-router";
+import { createProduct, getProduct, updateProduct } from "../api/products";
 const fieldClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/20";
 
 function AdminProductCreatePage() {
   const navigate = useNavigate();
+
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const [loadingProduct, setLoadingProduct] = useState(isEditMode);
 
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
@@ -15,33 +18,125 @@ function AdminProductCreatePage() {
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState("");
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [validationErrors, setValidationErrors] = useState({});
 
   useEffect(() => {
-    getCategories()
-      .then(setCategories)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoadingCategories(false));
-  }, []);
+  let isMounted = true;
+
+  const loadFormData = async () => {
+    try {
+      const [categoriesData, product] = await Promise.all([
+        getCategories(),
+        id ? getProduct(id) : Promise.resolve(null),
+      ]);
+
+      if (!isMounted) return;
+
+      setCategories(categoriesData);
+
+      if (product) {
+        setName(product.name ?? "");
+        setCategory(product.category ?? "");
+        setPrice(String(product.price ?? ""));
+        setQuantity(String(product.quantity ?? ""));
+        setDescription(product.description ?? "");
+        setImage(product.image ?? "/images/moto.jpg");
+      }
+    } catch (err) {
+      if (isMounted) setError(err.message);
+    } finally {
+      if (isMounted) {
+        setLoadingCategories(false);
+        setLoadingProduct(false);
+      }
+    }
+  };
+
+  loadFormData();
+
+  return () => {
+    isMounted = false;
+  };
+}, [id]);
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Выберите файл изображения.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setError("Не удалось прочитать изображение.");
+        return;
+      }
+
+      setImage(reader.result);
+      setError("");
+    };
+
+    reader.onerror = () => {
+      setError("Не удалось загрузить изображение.");
+    };
+
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
     setSuccess("");
+
+    const errors = {};
+
+    if (!name.trim()) errors.name = "Введите наименование товара.";
+    if (!category) errors.category = "Выберите категорию.";
+
+    if (!price || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+      errors.price = "Укажите стоимость больше нуля.";
+    }
+
+    if (
+      quantity === "" ||
+      !Number.isInteger(Number(quantity)) ||
+      Number(quantity) < 0
+    ) {
+      errors.quantity = "Укажите целое количество не меньше нуля";
+    }
+
+    setValidationErrors(errors);
+
+    if (Object.keys(errors).length > 0) return;
     setSaving(true);
 
     try {
-      await createProduct({
+      const productData = {
         name: name.trim(),
         category,
         price: Number(price),
         quantity: Number(quantity),
         description: description.trim(),
-        image: "/images/moto.jpg",
-      });
+        image: image || "/images/moto.jpg",
+      };
+
+      if (isEditMode) {
+        await updateProduct(id, productData);
+        navigate("/admin/products");
+        return;
+      }
+
+      await createProduct(productData);
 
       setSuccess("Товар добавлен.");
       setName("");
@@ -49,6 +144,7 @@ function AdminProductCreatePage() {
       setPrice("");
       setQuantity("");
       setDescription("");
+      setImage("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -58,13 +154,18 @@ function AdminProductCreatePage() {
 
   return (
     <section className="max-w-3xl">
-      <h1 className="mb-6 text-2xl font-semibold">Добавление товара</h1>
+      <h1 className="mb-6 text-2xl font-semibold">
+        {isEditMode ? "Редактирование товара" : "Добавление товара"}
+      </h1>
+
+      {loadingProduct && <p className="mb-4">Загрузка товара...</p>}
 
       {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
       {success && <p className="mb-4 text-sm text-emerald-800">{success}</p>}
 
       <form
         onSubmit={handleSubmit}
+        noValidate
         className="space-y-5 rounded-xl border border-gray-200 bg-white p-5"
       >
         <div>
@@ -81,6 +182,9 @@ function AdminProductCreatePage() {
             className={fieldClass}
             required
           />
+          {validationErrors.name && (
+            <p className="mt-1 text-sm text-red-700">{validationErrors.name}</p>
+          )}
         </div>
 
         <div>
@@ -99,7 +203,9 @@ function AdminProductCreatePage() {
             disabled={loadingCategories}
           >
             <option value="">
-              {loadingCategories ? "Загрузка категорий..." : "Выберите категорию"}
+              {loadingCategories
+                ? "Загрузка категорий..."
+                : "Выберите категорию"}
             </option>
             {categories.map((item) => (
               <option key={item.id} value={item.name}>
@@ -107,6 +213,12 @@ function AdminProductCreatePage() {
               </option>
             ))}
           </select>
+
+          {validationErrors.category && (
+            <p className="mt-1 text-sm text-red-700">
+              {validationErrors.category}
+            </p>
+          )}
         </div>
 
         <div>
@@ -126,6 +238,11 @@ function AdminProductCreatePage() {
             className={fieldClass}
             required
           />
+          {validationErrors.price && (
+            <p className="mt-1 text-sm text-red-700">
+              {validationErrors.price}
+            </p>
+          )}
         </div>
 
         <div>
@@ -145,6 +262,11 @@ function AdminProductCreatePage() {
             className={fieldClass}
             required
           />
+          {validationErrors.quantity && (
+            <p className="mt-1 text-sm text-red-700">
+              {validationErrors.quantity}
+            </p>
+          )}
         </div>
 
         <div>
@@ -163,13 +285,45 @@ function AdminProductCreatePage() {
           />
         </div>
 
+        <div>
+          <label
+            htmlFor="product-image"
+            className="mb-2 block text-sm font-medium text-gray-700"
+          >
+            Изображение товара
+          </label>
+
+          <input
+            id="product-image"
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="block w-full cursor-pointer rounded-lg border border-gray-300 bg-white text-sm text-gray-700
+      file:mr-4 file:rounded-l-lg file:border-0 file:bg-emerald-800
+      file:px-4 file:py-2 file:font-medium file:text-white
+      hover:file:bg-emerald-900"
+          />
+
+          <div className="mt-4 flex min-h-48 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3">
+            <img
+              src={image || "/images/moto.jpg"}
+              alt="Предварительный просмотр товара"
+              className="max-h-64 w-full rounded-lg object-contain"
+            />
+          </div>
+        </div>
+
         <div className="flex gap-3">
           <button
             type="submit"
-            disabled={saving || loadingCategories}
+            disabled={saving || loadingCategories || loadingProduct}
             className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
           >
-            {saving ? "Сохранение..." : "Добавить товар"}
+            {saving
+              ? "Сохранение..."
+              : isEditMode
+                ? "Сохранить изменения"
+                : "Добавить товар"}
           </button>
 
           <button

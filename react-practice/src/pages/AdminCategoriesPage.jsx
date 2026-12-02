@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import CategoriesTable from "../components/AdminCategories/CategoryTable";
 import CategoryForm from "../components/AdminCategories/CategoryForm";
+import AdminPageHeader from "../components/Admin/AdminPageHeader";
 import {
     getCategories,
     createCategory,
@@ -93,8 +94,7 @@ function AdminCategoriesPage() {
 
     return (
         <section>
-            <div className="mb-6 flex items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold">Управление категориями</h1>
+            <AdminPageHeader title="Управление категориями">
                 <button
                     type="button"
                     onClick={openCreate}
@@ -102,7 +102,7 @@ function AdminCategoriesPage() {
                 >
                     + Добавить 
                 </button>
-            </div>
+            </AdminPageHeader>
 
             {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
             

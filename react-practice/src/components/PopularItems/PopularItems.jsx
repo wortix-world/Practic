@@ -2,19 +2,19 @@ import { useEffect, useRef } from "react";
 import PopularItem from "./PopularItem";
 
 const items = [
-  { id: "sport", title: "Спортивные мотоциклы", image: "/images/sport.jpg", href: "#" },
-  { id: "cruiserandchopper", title: "Круизеры и чопперы", image: "/images/chopper.jpg", href: "#" },
-  { id: "cross", title: "Кроссовые и эндуро", image: "/images/cross.jpg", href: "#" },
+  { id: "sport", title: "Спортивные мотоциклы", category: "Спортбайки", image: "/images/sport.jpg" },
+  { id: "cruiserandchopper", title: "Круизеры и чопперы", category: "Круизные и чоперы", image: "/images/chopper.jpg" },
+  { id: "cross", title: "Кроссовые и эндуро", category: "Эндуро", image: "/images/cross.jpg" },
   {
     id: "travel",
     title: "Туристические мотоциклы",
+    category: "Туристичекие",
     image: "/images/travel.jpg",
-    href: "#",
   },
-  { id: "naked", title: "Нейкеды и дорожные", image: "/images/naked.jpg", href: "#" },
-  { id: "classic", title: "Классические мотоциклы", image: "/images/classic.jpg", href: "#" },
-  { id: "electronics", title: "Электромотоциклы", image: "/images/electronics.jpg", href: "#" },
-  { id: "scooters", title: "Городские скутеры", image: "/images/scooters.jpg", href: "#" },
+  { id: "naked", title: "Нейкеды и дорожные", category: "Нейкеды и дорожные", image: "/images/naked.jpg" },
+  { id: "classic", title: "Классические мотоциклы", category: "Классические", image: "/images/classic.jpg" },
+  { id: "electronics", title: "Электромотоциклы", category: "Электро", image: "/images/electronics.jpg" },
+  { id: "scooters", title: "Городские скутеры", category: "Скутеры", image: "/images/scooters.jpg" },
 ];
 
 function PopularItems() {

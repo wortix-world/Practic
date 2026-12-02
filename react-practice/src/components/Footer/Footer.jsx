@@ -36,7 +36,7 @@ function Footer() {
                     <Brand name="Мотосалон" />
                    
                     <p className="mt-4 max-w-xs text-sm leading-6 text-stone-500">
-                        Учебный интернет магазин: витрина, корзина и админ-панель с CRUD на React.
+                        Интернет магазин Мотосалон: витрина, корзина и админ-панель с CRUD на React.
                     </p>
                 </div>
 

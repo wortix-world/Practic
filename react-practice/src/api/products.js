@@ -1,37 +1,40 @@
-export async function getProducts() {
-  const response = await fetch("http://localhost:3001/products");
+import { apiRequest } from "./client";
 
-  if (!response.ok) {
-    throw new Error(`Не удалось загрузить товары: ${response.status}`);
-  }
+const PRODUCTS_PATH = "/products";
 
-  return response.json();
-}
-
-export async function updateProductCategory(id, category) {
-  const response = await fetch(`http://localhost:3001/products/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category }),
+export const getProducts = () =>
+  apiRequest(PRODUCTS_PATH, {
+    errorMessage: "Не удалось загрузить товары",
   });
 
-  if (!response.ok) {
-    throw new Error(`Не удалось обновить товар: ${response.status}`);
-  }
+export const getProduct = (id) =>
+  apiRequest(`${PRODUCTS_PATH}/${id}`, {
+    errorMessage: "Не удалось загрузить товар",
+  });
 
-  return response.json();
-} 
-
-export async function createProduct(data) {
-  const response = await fetch("http://localhost:3001/products", {
+export const createProduct = (data) =>
+  apiRequest(PRODUCTS_PATH, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    data,
+    errorMessage: "Не удалось добавить товар",
   });
 
-  if (!response.ok) {
-    throw new Error(`Не удалось добавить товар: ${response.status}`);
-  }
+export const updateProduct = (id, data) =>
+  apiRequest(`${PRODUCTS_PATH}/${id}`, {
+    method: "PATCH",
+    data,
+    errorMessage: "Не удалось обновить товар",
+  });
 
-  return response.json();
-}
+export const updateProductCategory = (id, category) =>
+  apiRequest(`${PRODUCTS_PATH}/${id}`, {
+    method: "PATCH",
+    data: { category },
+    errorMessage: "Не удалось обновить товар",
+  });
+
+export const deleteProduct = (id) =>
+  apiRequest(`${PRODUCTS_PATH}/${id}`, {
+    method: "DELETE",
+    errorMessage: "Не удалось удалить товар",
+  });

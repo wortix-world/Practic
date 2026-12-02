@@ -1,11 +1,13 @@
+import { Link } from "react-router";
+
 function PopularItem({ item }) {
   return (
-    <a
+    <Link
       className="block basis-1/4 shrink-0 snap-start overflow-hidden rounded-xl border border-neutral-200 text-inherit no-underline max-md:basis-1/2"
-      href={item.href}
+      to={`/products?category=${encodeURIComponent(item.category)}`}
     >
       <img
-        className="block aspect-5/4 w-full object-cover"
+        className="block aspect-5/4 w-full object-cover hover:scale-110 transition-transform duration-300"
         src={item.image}
         alt={item.title}
       />
@@ -13,7 +15,7 @@ function PopularItem({ item }) {
         <span>{item.title}</span>
         <span aria-hidden="true">→</span>
       </span>
-    </a>
+    </Link>
   );
 }
 

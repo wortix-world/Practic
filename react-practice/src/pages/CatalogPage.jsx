@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import CatalogFilters from "../components/Catalog/CatalogFilters";
 import ProductGrid from "../components/Catalog/ProductGrid";
 import { getProducts } from "../api/products";
 import ProductSort from "../components/Catalog/ProductSort";
 
 function CatalogPage() {
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [category, setCategory] = useState("Все");
+  const [category, setCategory] = useState(
+    searchParams.get("category") || "Все",
+  );
   const [search, setSearch] = useState("");
   const [minPrice, setMinPrice] = useState("");
-  const [maxPrice,setMaxPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("default");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,10 +41,7 @@ function CatalogPage() {
       const matchesSearch = product.name.toLowerCase().includes(query);
 
       return (
-        matchesCategory &&
-        matchesSearch &&
-        matchesMinPrice &&
-        matchesMaxPrice
+        matchesCategory && matchesSearch && matchesMinPrice && matchesMaxPrice
       );
     });
 
@@ -59,7 +60,9 @@ function CatalogPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <h1 className="mb-2 text-2xl font-semibold sm:text-3xl">Каталог мотоциклов</h1>
+      <h1 className="mb-2 text-2xl font-semibold sm:text-3xl">
+        Каталог мотоциклов
+      </h1>
 
       {loading ? (
         <p>Загрузка товаров...</p>
@@ -70,11 +73,14 @@ function CatalogPage() {
           <div className="sticky top-0 z-30 -mx-4 mb-4 flex items-center justify-between border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
             <p className="text-sm text-gray-600">
               Найдено товаров:{" "}
-              <span className="font-semibold text-gray-950">{visibleProducts.length}</span>
+              <span className="font-semibold text-gray-950">
+                {visibleProducts.length}
+              </span>
             </p>
 
-            <button type="button"
-              onClick={()=> setFiltersOpen(true)}
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
               className="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white md:hidden"
             >
               Фильтры

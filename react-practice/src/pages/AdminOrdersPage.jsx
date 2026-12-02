@@ -4,6 +4,7 @@ import {
     getOrders,
     updateOrderStatus,
 } from "../api/orders";
+import AdminPageHeader from "../components/Admin/AdminPageHeader";
 
 const statusLabels = {
     pending: "Ожидает",
@@ -81,9 +82,7 @@ function AdminOrdersPage() {
 
     return (
         <section>
-            <h1 className="mb-6 text-2xl font-semibold">
-                Управление заказами
-            </h1>
+            <AdminPageHeader title="Управление заказами" />
 
             {error && (
                 <p className="mb-4 text-sm text-red-700">{error}</p>

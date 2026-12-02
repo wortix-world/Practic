@@ -1,37 +1,21 @@
-const API_URL = "http://localhost:3001/orders";
+import { apiRequest } from "./client";
 
-export async function getOrders() {
-    const response = await fetch(API_URL);
+const ORDERS_PATH = "/orders";
 
-    if (!response.ok) {
-        throw new Error(`Не удалось загрузить заказы: ${response.status}`); 
-    }
+export const getOrders = () =>
+  apiRequest(ORDERS_PATH, {
+    errorMessage: "Не удалось загрузить заказы",
+  });
 
-    return response.json();
-}
+export const updateOrderStatus = (id, status) =>
+  apiRequest(`${ORDERS_PATH}/${id}`, {
+    method: "PATCH",
+    data: { status },
+    errorMessage: "Не удалось изменить статус заказа",
+  });
 
-export async function updateOrderStatus(id,status) {
-    const response = await fetch (`${API_URL}/${id}`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json", 
-        }, 
-        body: JSON.stringify({status}),
-    });
-
-    if (!response.ok) {
-        throw new Error(`Не удалось изменить статус: ${response.status}`);
-    }
-
-    return response.json();
-}
-
-export async function deleteOrder(id) {
-    const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-    });
-
-    if (!response.ok) {
-        throw new Error(`Не удалось удалить заказ: ${response.status}`);
-    }
-}
+export const deleteOrder = (id) =>
+  apiRequest(`${ORDERS_PATH}/${id}`, {
+    method: "DELETE",
+    errorMessage: "Не удалось удалить заказ",
+  });

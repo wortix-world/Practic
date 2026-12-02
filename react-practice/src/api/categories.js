@@ -1,30 +1,28 @@
-const API_URL = "http://localhost:3001/categories";
+import { apiRequest } from "./client";
 
-async function request(url, options) {
-    const response = await fetch(url, options);
+const CATEGORIES_PATH = "/categories";
 
-    if (!response.ok) {
-        throw new Error(`Ошибка запроса: ${response.status}`);
-    }
-
-    return response.json();
-}
-
-export const getCategories = () => request(API_URL);
+export const getCategories = () =>
+  apiRequest(CATEGORIES_PATH, {
+    errorMessage: "Не удалось загрузить категории",
+  });
 
 export const createCategory = (data) =>
-    request(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-    });
+  apiRequest(CATEGORIES_PATH, {
+    method: "POST",
+    data,
+    errorMessage: "Не удалось добавить категорию",
+  });
 
 export const updateCategory = (id, data) =>
-    request(`${API_URL}/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-    });
+  apiRequest(`${CATEGORIES_PATH}/${id}`, {
+    method: "PUT",
+    data,
+    errorMessage: "Не удалось обновить категорию",
+  });
 
 export const deleteCategory = (id) =>
-    request(`${API_URL}/${id}`, { method: "DELETE" });
+  apiRequest(`${CATEGORIES_PATH}/${id}`, {
+    method: "DELETE",
+    errorMessage: "Не удалось удалить категорию",
+  });

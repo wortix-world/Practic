@@ -2,7 +2,8 @@ import ProductCounter from "./ProductCounter";
 
 function HeroMedia({
   image,
-  productCount
+  productCount,
+  countError,
 }) {
   return (
     <div className="relative">
@@ -14,6 +15,7 @@ function HeroMedia({
 
       <ProductCounter
         count={productCount}
+        error={countError}
       />
     </div>
   );
