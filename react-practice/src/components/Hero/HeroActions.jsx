@@ -9,12 +9,14 @@ function HeroActions() {
         Перейти к мотоциклам
       </Link>
 
-      <Link
-        to="/admin"
+      <a
+        href="https://t.me/Wortixxx"
+        target="_blank"
+        rel="noreferrer"
         className="rounded-lg border border-gray-200 bg-white px-6 py-3 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-50"
       >
-        Админ-панель
-      </Link>
+        Написать по заказу
+      </a>
     </div>
   );
 }

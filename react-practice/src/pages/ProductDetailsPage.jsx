@@ -86,6 +86,14 @@ function ProductDetailsPage() {
         <div>
           <p className="text-sm text-gray-500">{product.category}</p>
           <h1 className="mt-2 text-3xl font-semibold">{product.name}</h1>
+          <p className="mt-3 text-sm text-gray-600">
+            Объём двигателя:{" "}
+            {product.engineDisplacement === 0
+              ? "электрический"
+              : product.engineDisplacement
+                ? `${Number(product.engineDisplacement).toLocaleString("ru-RU")} см³`
+                : "не указан"}
+          </p>
           <p className="mt-4 text-2xl font-semibold">
             {Number(product.price).toLocaleString("ru-RU")} $
           </p>

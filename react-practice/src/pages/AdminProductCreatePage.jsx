@@ -16,6 +16,7 @@ function AdminProductCreatePage() {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
+  const [engineDisplacement, setEngineDisplacement] = useState("");
   const [quantity, setQuantity] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
@@ -43,6 +44,7 @@ function AdminProductCreatePage() {
         setName(product.name ?? "");
         setCategory(product.category ?? "");
         setPrice(String(product.price ?? ""));
+        setEngineDisplacement(String(product.engineDisplacement ?? ""));
         setQuantity(String(product.quantity ?? ""));
         setDescription(product.description ?? "");
         setImage(product.image ?? "/images/moto.jpg");
@@ -108,6 +110,16 @@ function AdminProductCreatePage() {
     }
 
     if (
+      engineDisplacement === "" ||
+      !Number.isFinite(Number(engineDisplacement)) ||
+      !Number.isInteger(Number(engineDisplacement) * 10) ||
+      Number(engineDisplacement) < 0
+    ) {
+      errors.engineDisplacement =
+        "Укажите объём в см³; для электромотоциклов введите 0.";
+    }
+
+    if (
       quantity === "" ||
       !Number.isInteger(Number(quantity)) ||
       Number(quantity) < 0
@@ -125,6 +137,7 @@ function AdminProductCreatePage() {
         name: name.trim(),
         category,
         price: Number(price),
+        engineDisplacement: Number(engineDisplacement),
         quantity: Number(quantity),
         description: description.trim(),
         image: image || "/images/moto.jpg",
@@ -142,6 +155,7 @@ function AdminProductCreatePage() {
       setName("");
       setCategory("");
       setPrice("");
+      setEngineDisplacement("");
       setQuantity("");
       setDescription("");
       setImage("");
@@ -241,6 +255,33 @@ function AdminProductCreatePage() {
           {validationErrors.price && (
             <p className="mt-1 text-sm text-red-700">
               {validationErrors.price}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="product-engine-displacement"
+            className="mb-2 block text-sm font-medium"
+          >
+            Объём двигателя (см³)
+          </label>
+          <input
+            id="product-engine-displacement"
+            type="number"
+            min="0"
+            step="0.1"
+            value={engineDisplacement}
+            onChange={(event) => setEngineDisplacement(event.target.value)}
+            className={fieldClass}
+            required
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Для электромотоциклов укажите 0.
+          </p>
+          {validationErrors.engineDisplacement && (
+            <p className="mt-1 text-sm text-red-700">
+              {validationErrors.engineDisplacement}
             </p>
           )}
         </div>

@@ -17,6 +17,7 @@ function AdminCategoriesPage() {
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState(null);
     const [products, setProducts] = useState([])
+    const [search, setSearch] = useState("");
 
     useEffect(() => {
       Promise.all([getCategories(), getProducts()])
@@ -92,6 +93,13 @@ function AdminCategoriesPage() {
         }
     };
 
+    const normalizedSearch = search.trim().toLowerCase();
+    const filteredCategories = categories.filter((category) =>
+        `${category.name} ${category.description || ""}`
+            .toLowerCase()
+            .includes(normalizedSearch)
+    );
+
     return (
         <section>
             <AdminPageHeader title="Управление категориями">
@@ -119,11 +127,34 @@ function AdminCategoriesPage() {
             {loading ? (
                 <p>Загрузка категорий...</p>
             ) : (
-                <CategoriesTable
-                    categories={categories}
-                    onEdit={openEdit}
-                    onDelete={handleDelete}
-                />
+                <>
+                    {categories.length > 0 && (
+                        <div className="mb-4">
+                            <input
+                                type="search"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Поиск по названию или описанию"
+                                aria-label="Поиск категорий"
+                                className="w-full max-w-md rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                            />
+                            <p className="mt-2 text-sm text-gray-600">
+                                Найдено категорий: {filteredCategories.length}
+                            </p>
+                        </div>
+                    )}
+                    {categories.length > 0 && filteredCategories.length === 0 ? (
+                        <p className="py-8 text-center text-gray-500">
+                            По запросу категории не найдены.
+                        </p>
+                    ) : (
+                        <CategoriesTable
+                            categories={filteredCategories}
+                            onEdit={openEdit}
+                            onDelete={handleDelete}
+                        />
+                    )}
+                </>
             )}
         </section>
     );

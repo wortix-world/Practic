@@ -1,3 +1,5 @@
+import DualRangeSlider from "../DualRangeSlider";
+
 function CatalogFilters({
   categories,
   category,
@@ -8,6 +10,14 @@ function CatalogFilters({
   onMinPriceChange,
   maxPrice,
   onMaxPriceChange,
+  minDisplacement,
+  onMinDisplacementChange,
+  maxDisplacement,
+  onMaxDisplacementChange,
+  priceMin,
+  priceMax,
+  displacementMin,
+  displacementMax,
   open, 
   onClose,
 
@@ -82,41 +92,31 @@ function CatalogFilters({
         </select>
       </div>
 
-      <div>
-        <label
-          htmlFor="catalog-min-price"
-          className="mb-2 block text-sm font-medium"
-        >
-          Цена от ($)
-        </label>
-        <input
-          id="catalog-min-price"
-          type="number"
-          min="0"
-          value={minPrice}
-          onChange={(event) => onMinPriceChange(event.target.value)}
-          placeholder="Минимальная цена"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-        />
-      </div>
+      <DualRangeSlider
+        id="catalog-price"
+        label="Цена"
+        min={priceMin}
+        max={priceMax}
+        step="1"
+        lowerValue={minPrice}
+        upperValue={maxPrice}
+        onLowerChange={onMinPriceChange}
+        onUpperChange={onMaxPriceChange}
+        unit="$"
+      />
 
-      <div>
-        <label
-          htmlFor="catalog-max-price"
-          className="mb-2 block text-sm font-medium"
-        >
-          Цена до ($)
-        </label>
-        <input
-          id="catalog-max-price"
-          type="number"
-          min="0"
-          value={maxPrice}
-          onChange={(event) => onMaxPriceChange(event.target.value)}
-          placeholder="Максимальная цена"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-        />
-      </div>
+      <DualRangeSlider
+        id="catalog-displacement"
+        label="Кубатура"
+        min={displacementMin}
+        max={displacementMax}
+        step="0.1"
+        lowerValue={minDisplacement}
+        upperValue={maxDisplacement}
+        onLowerChange={onMinDisplacementChange}
+        onUpperChange={onMaxDisplacementChange}
+        unit="см³"
+      />
 
           <button type="button" onClick={onClose}
           className="w-full rounded-lg bg-emerald-800 py-2 text-sm font-medium text-white md:hidden">

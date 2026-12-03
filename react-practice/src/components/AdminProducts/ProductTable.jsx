@@ -3,11 +3,12 @@ import { Link } from "react-router"; // вынесли таблицу товар
 function ProductTable({ products, deletingId, onDelete }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[600px] text-left text-sm">
+      <table className="w-full min-w-[760px] text-left text-sm">
         <thead className="border-b border-gray-200 text-gray-500">
           <tr>
             <th className="px-3 py-2 font-medium">Товар</th>
             <th className="px-3 py-2 font-medium">Категория</th>
+            <th className="px-3 py-2 font-medium">Кубатура</th>
             <th className="px-3 py-2 font-medium">Стоимость</th>
             <th className="px-3 py-2 font-medium">Количество</th>
             <th className="px-3 py-2 text-right font-medium">Действия</th>
@@ -19,6 +20,13 @@ function ProductTable({ products, deletingId, onDelete }) {
               <td className="px-3 py-3 font-medium">{product.name}</td>
               <td className="px-3 py-3 text-gray-600">
                 {product.category || "—"}
+              </td>
+              <td className="px-3 py-3">
+                {product.engineDisplacement === 0
+                  ? "Электро"
+                  : product.engineDisplacement
+                    ? `${Number(product.engineDisplacement).toLocaleString("ru-RU")} см³`
+                    : "—"}
               </td>
               <td className="px-3 py-3">
                 {Number(product.price || 0).toLocaleString("ru-RU")} $

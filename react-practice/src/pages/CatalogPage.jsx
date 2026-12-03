@@ -14,6 +14,8 @@ function CatalogPage() {
   const [search, setSearch] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [minDisplacement, setMinDisplacement] = useState("");
+  const [maxDisplacement, setMaxDisplacement] = useState("");
   const [sort, setSort] = useState("default");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,6 +29,20 @@ function CatalogPage() {
   }, []);
 
   const categories = [...new Set(products.map((product) => product.category))];
+  const prices = products
+    .map((product) => Number(product.price))
+    .filter(Number.isFinite);
+  const displacements = products
+    .map((product) => Number(product.engineDisplacement))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const priceMin = prices.length ? Math.min(...prices) : 0;
+  const priceMax = prices.length ? Math.max(...prices) : 0;
+  const displacementMin = displacements.length
+    ? Math.min(...displacements)
+    : 0;
+  const displacementMax = displacements.length
+    ? Math.max(...displacements)
+    : 0;
 
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -39,9 +55,24 @@ function CatalogPage() {
       const matchesMaxPrice =
         maxPrice === "" || product.price <= Number(maxPrice);
       const matchesSearch = product.name.toLowerCase().includes(query);
+      const hasDisplacementFilter =
+        minDisplacement !== "" || maxDisplacement !== "";
+      const displacement = Number(product.engineDisplacement);
+      const matchesDisplacement =
+        !hasDisplacementFilter ||
+        (Number.isFinite(displacement) &&
+          displacement > 0 &&
+          (minDisplacement === "" ||
+            displacement >= Number(minDisplacement)) &&
+          (maxDisplacement === "" ||
+            displacement <= Number(maxDisplacement)));
 
       return (
-        matchesCategory && matchesSearch && matchesMinPrice && matchesMaxPrice
+        matchesCategory &&
+        matchesSearch &&
+        matchesMinPrice &&
+        matchesMaxPrice &&
+        matchesDisplacement
       );
     });
 
@@ -56,7 +87,16 @@ function CatalogPage() {
     }
 
     return result;
-  }, [products, category, search, minPrice, maxPrice, sort]);
+  }, [
+    products,
+    category,
+    search,
+    minPrice,
+    maxPrice,
+    minDisplacement,
+    maxDisplacement,
+    sort,
+  ]);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -92,6 +132,14 @@ function CatalogPage() {
               onMinPriceChange={setMinPrice}
               maxPrice={maxPrice}
               onMaxPriceChange={setMaxPrice}
+              minDisplacement={minDisplacement}
+              onMinDisplacementChange={setMinDisplacement}
+              maxDisplacement={maxDisplacement}
+              onMaxDisplacementChange={setMaxDisplacement}
+              priceMin={priceMin}
+              priceMax={priceMax}
+              displacementMin={displacementMin}
+              displacementMax={displacementMax}
               categories={categories}
               category={category}
               onCategoryChange={setCategory}
