@@ -1,34 +1,41 @@
 import Brand from "../Header/Brand"; 
 import NavItem from "../Header/NavItem";
+import { useLocation } from "react-router";
+
 function Footer() {
+    const { pathname } = useLocation();
+    const showBenefits = pathname === "/" || pathname === "/products";
+
     return(
         <footer>
-        <section className="bg-white px-6 py-10">
-            <div className="mx-auto grid max-w-6xl gap-6 rounded-xl border border-stone-200 bg-white p-6 sm:grid-cols-3">
-                <div className="flex gap-3">
-                    <span aria-hidden="true">🚚</span>
-                    <div>
-                        <h2 className="font-medium">Доставка 1-3 дня</h2>
-                        <p className="mt-1 text-sm text-stone-500">По всей России, бесплатно от 5 000 ₽</p>
+        {showBenefits && (
+            <section className="bg-white px-6 py-10">
+                <div className="mx-auto grid max-w-6xl gap-6 rounded-xl border border-stone-200 bg-white p-6 sm:grid-cols-3">
+                    <div className="flex gap-3">
+                        <span aria-hidden="true">🚚</span>
+                        <div>
+                            <h2 className="font-medium">Доставка 1-3 дня</h2>
+                            <p className="mt-1 text-sm text-stone-500">По всей России, бесплатно от 5 000 ₽</p>
+                        </div>
                     </div>
-                </div>
-                <div className="flex gap-3">
-                    <span aria-hidden="true">✓</span>
-                    <div>
-                        <h2 className="font-medium">Гарантия качества</h2>
-                        <p className="mt-1 text-sm text-stone-500">Проверяем каждую партию товара</p>
+                    <div className="flex gap-3">
+                        <span aria-hidden="true">✓</span>
+                        <div>
+                            <h2 className="font-medium">Гарантия качества</h2>
+                            <p className="mt-1 text-sm text-stone-500">Проверяем каждую партию товара</p>
+                        </div>
                     </div>
-                </div>
 
-                <div className="flex gap-3">
-                    <span aria-hidden="true">↶</span>
-                    <div>
-                        <h2 className="font-medium">Возврат 30 дней</h2>
-                        <p className="mt-1 text-sm text-stone-500">Без вопросов и лишних формальностей</p>
+                    <div className="flex gap-3">
+                        <span aria-hidden="true">↶</span>
+                        <div>
+                            <h2 className="font-medium">Возврат 30 дней</h2>
+                            <p className="mt-1 text-sm text-stone-500">Без вопросов и лишних формальностей</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        )}
 
         <div className="border-t border-stone-200 bg-white px-6 py-12">
             <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">

@@ -4,6 +4,7 @@ function CatalogFilters({
   categories,
   category,
   onCategoryChange,
+  onReset,
   search,
   onSearchChange,
   minPrice,
@@ -45,11 +46,25 @@ function CatalogFilters({
       md:sticky md:top-4
       `}
     >
-      <div className="flex items-center justify-between md:hidden">
+      <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Фильтры</h2>
-        <button type="button" onClick={onClose} aria-label="Закрыть" className="text-2xl">
-          x
-        </button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onReset}
+            className="text-sm font-medium text-emerald-800 underline"
+          >
+            Сбросить все
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Закрыть"
+            className="text-2xl md:hidden"
+          >
+            ×
+          </button>
+        </div>
       </div>
 
 

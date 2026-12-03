@@ -6,11 +6,8 @@ import { getProducts } from "../api/products";
 import ProductSort from "../components/Catalog/ProductSort";
 
 function CatalogPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [category, setCategory] = useState(
-    searchParams.get("category") || "Все",
-  );
   const [search, setSearch] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -29,6 +26,10 @@ function CatalogPage() {
   }, []);
 
   const categories = [...new Set(products.map((product) => product.category))];
+  const requestedCategory = searchParams.get("category");
+  const category = categories.includes(requestedCategory)
+    ? requestedCategory
+    : "Все";
   const prices = products
     .map((product) => Number(product.price))
     .filter(Number.isFinite);
@@ -43,6 +44,27 @@ function CatalogPage() {
   const displacementMax = displacements.length
     ? Math.max(...displacements)
     : 0;
+
+  const handleCategoryChange = (nextCategory) => {
+    const nextSearchParams = new URLSearchParams(searchParams);
+    if (nextCategory === "Все") {
+      nextSearchParams.delete("category");
+    } else {
+      nextSearchParams.set("category", nextCategory);
+    }
+    setSearchParams(nextSearchParams, { replace: true });
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setMinPrice("");
+    setMaxPrice("");
+    setMinDisplacement("");
+    setMaxDisplacement("");
+    setSort("default");
+    setSearchParams({}, { replace: true });
+    setFiltersOpen(false);
+  };
 
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -142,7 +164,8 @@ function CatalogPage() {
               displacementMax={displacementMax}
               categories={categories}
               category={category}
-              onCategoryChange={setCategory}
+              onCategoryChange={handleCategoryChange}
+              onReset={resetFilters}
               search={search}
               onSearchChange={setSearch}
               open={filtersOpen}

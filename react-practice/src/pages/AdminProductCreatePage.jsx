@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router";
 import { createProduct, getProduct, updateProduct } from "../api/products";
 const fieldClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/20";
+const MAX_IMAGE_SIZE = 700 * 1024;
 
 function AdminProductCreatePage() {
   const navigate = useNavigate();
@@ -73,6 +74,11 @@ function AdminProductCreatePage() {
 
     if (!file.type.startsWith("image/")) {
       setError("Выберите файл изображения.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("Размер изображения не должен превышать 700 КБ.");
       return;
     }
 
@@ -344,6 +350,9 @@ function AdminProductCreatePage() {
       file:px-4 file:py-2 file:font-medium file:text-white
       hover:file:bg-emerald-900"
           />
+          <p className="mt-1 text-xs text-gray-500">
+            Максимальный размер файла — 700 КБ.
+          </p>
 
           <div className="mt-4 flex min-h-48 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3">
             <img

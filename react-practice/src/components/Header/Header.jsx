@@ -63,8 +63,14 @@ function Header() {
               <Link to="/" onClick={() => setMenuOpen(false)}>
                 Главная
               </Link>
-              <Link to="/motorcycles" onClick={() => setMenuOpen(false)}>
+              <Link to="/products" onClick={() => setMenuOpen(false)}>
                 Мотоциклы
+              </Link>
+              <Link to="/login" onClick={() => setMenuOpen(false)}>
+                Войти
+              </Link>
+              <Link to="/register" onClick={() => setMenuOpen(false)}>
+                Регистрация
               </Link>
             </nav>
           </aside>

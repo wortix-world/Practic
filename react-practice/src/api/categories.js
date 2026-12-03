@@ -1,28 +1,40 @@
-import { apiRequest } from "./client";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  updateDoc,
+} from "firebase/firestore";
+import { db } from "../firebase";
+import { firestoreRequest, sortById } from "./client";
 
-const CATEGORIES_PATH = "/categories";
+const categoriesCollection = collection(db, "categories");
 
 export const getCategories = () =>
-  apiRequest(CATEGORIES_PATH, {
-    errorMessage: "Не удалось загрузить категории",
+  firestoreRequest("Не удалось загрузить категории", async () => {
+    const snapshot = await getDocs(categoriesCollection);
+    return sortById(
+      snapshot.docs.map((category) => ({
+        ...category.data(),
+        id: category.id,
+      })),
+    );
   });
 
 export const createCategory = (data) =>
-  apiRequest(CATEGORIES_PATH, {
-    method: "POST",
-    data,
-    errorMessage: "Не удалось добавить категорию",
+  firestoreRequest("Не удалось добавить категорию", async () => {
+    const category = await addDoc(categoriesCollection, data);
+    return { ...data, id: category.id };
   });
 
 export const updateCategory = (id, data) =>
-  apiRequest(`${CATEGORIES_PATH}/${id}`, {
-    method: "PUT",
-    data,
-    errorMessage: "Не удалось обновить категорию",
+  firestoreRequest("Не удалось обновить категорию", async () => {
+    await updateDoc(doc(db, "categories", String(id)), data);
+    return { ...data, id };
   });
 
 export const deleteCategory = (id) =>
-  apiRequest(`${CATEGORIES_PATH}/${id}`, {
-    method: "DELETE",
-    errorMessage: "Не удалось удалить категорию",
-  });
+  firestoreRequest("Не удалось удалить категорию", () =>
+    deleteDoc(doc(db, "categories", String(id))),
+  );

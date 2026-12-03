@@ -1,21 +1,36 @@
-import { apiRequest } from "./client";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  updateDoc,
+} from "firebase/firestore";
+import { db } from "../firebase";
+import { firestoreRequest, sortById } from "./client";
 
-const ORDERS_PATH = "/orders";
+const ordersCollection = collection(db, "orders");
 
 export const getOrders = () =>
-  apiRequest(ORDERS_PATH, {
-    errorMessage: "Не удалось загрузить заказы",
+  firestoreRequest("Не удалось загрузить заказы", async () => {
+    const snapshot = await getDocs(ordersCollection);
+    return sortById(
+      snapshot.docs.map((order) => ({
+        ...order.data(),
+        id: order.id,
+      })),
+    );
   });
 
 export const updateOrderStatus = (id, status) =>
-  apiRequest(`${ORDERS_PATH}/${id}`, {
-    method: "PATCH",
-    data: { status },
-    errorMessage: "Не удалось изменить статус заказа",
+  firestoreRequest("Не удалось изменить статус заказа", async () => {
+    const orderRef = doc(db, "orders", String(id));
+    await updateDoc(orderRef, { status });
+    const snapshot = await getDoc(orderRef);
+    return { ...snapshot.data(), id: snapshot.id };
   });
 
 export const deleteOrder = (id) =>
-  apiRequest(`${ORDERS_PATH}/${id}`, {
-    method: "DELETE",
-    errorMessage: "Не удалось удалить заказ",
-  });
+  firestoreRequest("Не удалось удалить заказ", () =>
+    deleteDoc(doc(db, "orders", String(id))),
+  );

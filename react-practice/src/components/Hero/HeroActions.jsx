@@ -3,7 +3,7 @@ function HeroActions() {
   return (
     <div className="mt-8 flex items-center gap-3">
       <Link
-        to="/products?category=Спортбайки"
+        to="/products"
         className="rounded-lg bg-emerald-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
       >
         Перейти к мотоциклам

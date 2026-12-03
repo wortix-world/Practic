@@ -1,22 +1,14 @@
-const API_BASE_URL = "http://localhost:3001";
-
-export async function apiRequest(
-  path,
-  { method = "GET", data, errorMessage = "Ошибка запроса" } = {}
-) {
-  const options = { method };
-
-  if (data !== undefined) {
-    options.headers = { "Content-Type": "application/json" };
-    options.body = JSON.stringify(data);
+export async function firestoreRequest(errorMessage, operation) {
+  try {
+    return await operation();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`${errorMessage}: ${detail}`);
   }
+}
 
-  const response = await fetch(`${API_BASE_URL}${path}`, options);
-
-  if (!response.ok) {
-    throw new Error(`${errorMessage}: ${response.status}`);
-  }
-
-  const responseText = await response.text();
-  return responseText ? JSON.parse(responseText) : null;
+export function sortById(records) {
+  return records.sort((a, b) =>
+    String(a.id).localeCompare(String(b.id), undefined, { numeric: true }),
+  );
 }
